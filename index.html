@@ -7,23 +7,354 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="manifest" href="./manifest.json" />
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-    .card { background: #1e293b; border-radius: 12px; padding: 16px; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    .muted { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
-    .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #334155; }
-    .row:last-child { border-bottom: none; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 14px; padding-bottom: 64px; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 14px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    button { padding: 10px 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-mic { background: #10b981; color: white; white-space: nowrap; }
+    .btn-mic.listening { background: #ef4444; }
+    .btn-danger { background: #ef4444; color: white; padding: 6px 10px; font-size: 12px; }
+    .btn-sec { background: #334155; color: #f8fafc; }
+    .btn-wa { background: #16a34a; color: white; width: 100%; margin-top: 8px; }
+    .worker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .worker-name { font-size: 16px; font-weight: 700; }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0; }
+    .day-btn { padding: 8px 0; border-radius: 6px; font-size: 11px; text-align: center; background: #0f172a; color: #94a3b8; border: 1px solid #334155; }
+    .day-btn.present { background: #16a34a; color: white; border-color: #16a34a; }
+    .day-btn.absent { background: #dc2626; color: white; border-color: #dc2626; }
+    .stats { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-top: 8px; padding-top: 8px; border-top: 1px solid #334155; }
+    .balance { color: #38bdf8; font-weight: 700; font-size: 15px; }
+    .total-box { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; color: #4ade80; }
+    .hint { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
+    .modal.open { display: flex; }
+    .modal-box { background: #1e293b; border-radius: 14px; padding: 14px; width: 100%; max-width: 420px; max-height: 92vh; overflow: auto; }
+    canvas { width: 100%; border-radius: 10px; background: #ffffff; display: block; }
+    details summary { cursor: pointer; font-weight: 600; color: #e2e8f0; }
   </style>
 </head>
 <body>
   <h1>BVS Painting Group</h1>
-  <div class="muted">தினசரி ஊதியப் பட்டியல் (Weekly Settlement)</div>
+  <div class="sub">கன்னியாகுமரி / கிள்ளியூர் • திங்கள்–சனி வேலை | ஞாயிறு கணக்கு முடிவு</div>
+
   <div class="card">
-    <div class="row"><span>Karthik</span><span>₹850</span></div>
-    <div class="row"><span>Rajesh</span><span>₹800</span></div>
-    <div class="row"><span>Suresh</span><span>₹650</span></div>
+    <details>
+      <summary>⚙️ ஆபீஸ் விவரங்கள் (விருப்பப்பட்டால் மட்டும் சேமிக்கவும்)</summary>
+      <div style="margin-top:10px;">
+        <div class="row"><input id="cOwner" type="text" placeholder="நிறுவனம் / உரிமையாளர் பெயர்" /></div>
+        <div class="row"><input id="cAddr" type="text" placeholder="ஆபீஸ் முகவரி" /></div>
+        <div class="row"><input id="cPhone1" type="text" placeholder="போன் நம்பர் 1" /></div>
+        <div class="row"><input id="cPhone2" type="text" placeholder="போன் நம்பர் 2" /></div>
+        <div class="row"><input id="cUdyam" type="text" placeholder="உதயம் ரெஜிஸ்ட்ரேஷன் நம்பர்" /></div>
+        <button class="btn-primary" style="width:100%;" onclick="saveCompany()">விவரங்களைச் சேமி</button>
+      </div>
+    </details>
   </div>
+
+  <div class="card">
+    <div class="row">
+      <input id="wName" type="text" placeholder="பெயர் (அல்லது மைக் அழுத்திப் பேசு)" />
+      <button id="micBtn" class="btn-mic" onclick="startVoice()">🎤 பேசு</button>
+    </div>
+    <div class="row">
+      <input id="wWage" type="number" placeholder="தினசரி கூலி (₹)" value="850" />
+      <button class="btn-primary" onclick="addWorker()">+ சேர்</button>
+    </div>
+    <div id="voiceStatus" class="hint"></div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="card">
+    <div class="total-box">
+      <span>மொத்தக் கொடுக்க வேண்டியது:</span>
+      <span id="grandTotal">₹0</span>
+    </div>
+    <div class="row" style="margin-top:10px; margin-bottom:0;">
+      <button class="btn-sec" style="flex:1;" onclick="resetWeek()">🔄 ஞாயிறு கணக்கு முடி (Reset Week)</button>
+    </div>
+  </div>
+
+  <div id="billModal" class="modal">
+    <div class="modal-box">
+      <div class="worker-head">
+        <b id="modalTitle">Individual Receipt</b>
+        <button class="btn-danger" onclick="closeBillModal()">✕</button>
+      </div>
+      <canvas id="billCanvas" width="760" height="920"></canvas>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn-wa" style="margin-top:0; flex:1;" onclick="shareBillPhoto()">📤 WhatsApp Photo அனுப்பு</button>
+        <button class="btn-sec" onclick="downloadBill()">⬇ PNG</button>
+      </div>
+      <div id="billStatus" class="hint"></div>
+    </div>
+  </div>
+
   <script>
+    const DAYS = ['தி', 'செ', 'பு', 'வி', 'வெ', 'ச', 'ஞா'];
+    let company = JSON.parse(localStorage.getItem('bvs_company') || '{"owner":"BVS PAINTING GROUP","addr":"Killiyur, Kanyakumari Dist","phone1":"","phone2":"","udyam":""}');
+    let workers = JSON.parse(localStorage.getItem('bvs_workers') || '[]');
+    let activeWorkerId = null;
+
+    const logoImg = new Image();
+    logoImg.src = './BVS PAINTING LOGO.jpg';
+
+    function loadCompanyInputs() {
+      document.getElementById('cOwner').value = company.owner || '';
+      document.getElementById('cAddr').value = company.addr || '';
+      document.getElementById('cPhone1').value = company.phone1 || '';
+      document.getElementById('cPhone2').value = company.phone2 || '';
+      document.getElementById('cUdyam').value = company.udyam || '';
+    }
+
+    function saveCompany() {
+      company = {
+        owner: document.getElementById('cOwner').value.trim() || 'BVS PAINTING GROUP',
+        addr: document.getElementById('cAddr').value.trim(),
+        phone1: document.getElementById('cPhone1').value.trim(),
+        phone2: document.getElementById('cPhone2').value.trim(),
+        udyam: document.getElementById('cUdyam').value.trim()
+      };
+      localStorage.setItem('bvs_company', JSON.stringify(company));
+      alert('ஆபீஸ் விவரங்கள் சேமிக்கப்பட்டுவிட்டன.');
+    }
+
+    function save() {
+      localStorage.setItem('bvs_workers', JSON.stringify(workers));
+      render();
+    }
+
+    function addWorker() {
+      const name = document.getElementById('wName').value.trim();
+      const wage = Number(document.getElementById('wWage').value) || 0;
+      if (!name) return alert('பெயரை உள்ளிடவும்');
+      workers.push({ id: Date.now(), name, wage, days: [0,0,0,0,0,0,0], advance: 0 });
+      document.getElementById('wName').value = '';
+      save();
+    }
+
+    function toggleDay(id, idx) {
+      const w = workers.find(x => x.id === id);
+      if (!w) return;
+      w.days[idx] = (w.days[idx] + 1) % 3;
+      save();
+    }
+
+    function updateAdvance(id, val) {
+      const w = workers.find(x => x.id === id);
+      if (!w) return;
+      w.advance = Number(val) || 0;
+      save();
+    }
+
+    function deleteWorker(id) {
+      if (!confirm('இவரது பெயரை நீக்கலாமா?')) return;
+      workers = workers.filter(x => x.id !== id);
+      save();
+    }
+
+    function resetWeek() {
+      if (!confirm('இந்த வாரக் கணக்கு முடித்துவிட்டு அடுத்த திங்கள் தொடங்கலாமா?')) return;
+      workers.forEach(w => { w.days = [0,0,0,0,0,0,0]; w.advance = 0; });
+      save();
+    }
+
+    function startVoice() {
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const status = document.getElementById('voiceStatus');
+      const btn = document.getElementById('micBtn');
+      if (!Speech) {
+        status.textContent = 'இந்த பிரவுசரில் வாய்ஸ் டைப்பிங் சப்போர்ட் இல்லை.';
+        return;
+      }
+      const rec = new Speech();
+      rec.lang = 'ta-IN';
+      rec.interimResults = false;
+      btn.classList.add('listening');
+      status.textContent = 'கேட்டுக்கொண்டிருக்கிறேன்... பேசுங்கள்';
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        document.getElementById('wName').value = text;
+        status.textContent = 'டைப் ஆனது: ' + text;
+      };
+      rec.onerror = () => { status.textContent = 'சரியாகக் கேட்கவில்லை, மீண்டும் முயற்சிக்கவும்.'; };
+      rec.onend = () => { btn.classList.remove('listening'); };
+      rec.start();
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      let grand = 0;
+
+      workers.forEach(w => {
+        const presentDays = w.days.filter(d => d === 1).length;
+        const gross = presentDays * w.wage;
+        const net = gross - w.advance;
+        grand += net;
+
+        const daysHtml = DAYS.map((d, i) => {
+          const st = w.days[i];
+          const cls = st === 1 ? 'present' : st === 2 ? 'absent' : '';
+          const lbl = st === 1 ? 'P' : st === 2 ? 'A' : '-';
+          return `<div class="day-btn ${cls}" onclick="toggleDay(${w.id},${i})">${d}<br>${lbl}</div>`;
+        }).join('');
+
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+          <div class="worker-head">
+            <div><span class="worker-name">${w.name}</span> <span class="hint">(₹${w.wage}/நாள்)</span></div>
+            <button class="btn-danger" onclick="deleteWorker(${w.id})">நீக்கு</button>
+          </div>
+          <div class="days">${daysHtml}</div>
+          <div class="row" style="margin-top:6px;">
+            <span style="font-size:13px; white-space:nowrap;">அட்வான்ஸ் (₹):</span>
+            <input type="number" value="${w.advance}" onchange="updateAdvance(${w.id}, this.value)" />
+          </div>
+          <div class="stats">
+            <span>வேலை: <b>${presentDays} நாள்</b> (₹${gross})</span>
+            <span class="balance">மீதி: ₹${net}</span>
+          </div>
+          <button class="btn-wa" onclick="openWorkerReceipt(${w.id})">🧾 தனி ரிசிப்ட் (PNG / WhatsApp)</button>
+        `;
+        list.appendChild(div);
+      });
+
+      document.getElementById('grandTotal').textContent = '₹' + grand;
+    }
+
+    function openWorkerReceipt(id) {
+      activeWorkerId = id;
+      const w = workers.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('modalTitle').textContent = w.name + ' - Receipt';
+      drawWorkerReceipt(w);
+      document.getElementById('billStatus').textContent = '';
+      document.getElementById('billModal').classList.add('open');
+    }
+
+    function drawWorkerReceipt(w) {
+      const canvas = document.getElementById('billCanvas');
+      const ctx = canvas.getContext('2d');
+      const presentDays = w.days.filter(d => d === 1).length;
+      const gross = presentDays * w.wage;
+      const net = gross - w.advance;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, 230);
+
+      if (logoImg.complete && logoImg.naturalWidth > 0) {
+        ctx.drawImage(logoImg, 32, 34, 130, 130);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 32px system-ui, sans-serif';
+      ctx.fillText(company.owner || 'BVS PAINTING GROUP', 182, 72);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '20px system-ui, sans-serif';
+      let hy = 108;
+      if (company.addr) { ctx.fillText(company.addr, 182, hy); hy += 30; }
+      const phones = [company.phone1, company.phone2].filter(Boolean).join(' / ');
+      if (phones) { ctx.fillText('Ph: ' + phones, 182, hy); hy += 30; }
+      if (company.udyam) { ctx.fillText('Udyam: ' + company.udyam, 182, hy); }
+
+      const today = new Date().toLocaleDateString('ta-IN');
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px system-ui, sans-serif';
+      ctx.fillText('INDIVIDUAL WAGE RECEIPT', 32, 285);
+      ctx.font = '20px system-ui, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('தேதி: ' + today, 540, 285);
+
+      const attText = DAYS.map((d, i) => `${d}:${w.days[i]===1?'P':w.days[i]===2?'A':'-'}`).join('  ');
+
+      const lines = [
+        ['பெயர் / Worker', w.name],
+        ['தினசரி கூலி', '₹' + w.wage],
+        ['வேலை செய்த நாட்கள்', presentDays + ' நாள்'],
+        ['வருகை (தி–ஞா)', attText],
+        ['மொத்தக் கூலி', '₹' + gross],
+        ['அட்வான்ஸ்', '₹' + w.advance]
+      ];
+
+      let y = 345;
+      lines.forEach(([k, v]) => {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(32, y - 30, canvas.width - 64, 58);
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 22px system-ui, sans-serif';
+        ctx.fillText(k, 48, y + 6);
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(v), canvas.width - 48, y + 6);
+        ctx.textAlign = 'left';
+        y += 72;
+      });
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(32, y, canvas.width - 64, 90);
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 30px system-ui, sans-serif';
+      ctx.fillText('வழங்க வேண்டிய மீதி:', 48, y + 56);
+      ctx.textAlign = 'right';
+      ctx.fillText('₹' + net, canvas.width - 48, y + 56);
+      ctx.textAlign = 'left';
+    }
+
+    function closeBillModal() {
+      document.getElementById('billModal').classList.remove('open');
+    }
+
+    function downloadBill() {
+      const w = workers.find(x => x.id === activeWorkerId);
+      const canvas = document.getElementById('billCanvas');
+      const a = document.createElement('a');
+      a.download = (w ? w.name.replace(/\s+/g, '-') : 'Receipt') + '-BVS-Bill.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    async function shareBillPhoto() {
+      const w = workers.find(x => x.id === activeWorkerId);
+      if (!w) return;
+      const status = document.getElementById('billStatus');
+      const canvas = document.getElementById('billCanvas');
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const fileName = w.name.replace(/\s+/g, '-') + '-Bill.png';
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: w.name + ' - Receipt',
+            text: `${company.owner} - ${w.name} Weekly Receipt`,
+            files: [file]
+          });
+          status.textContent = 'WhatsApp / Share திறந்தது.';
+          return;
+        } catch (e) {}
+      }
+
+      downloadBill();
+      const p = w.days.filter(d => d === 1).length;
+      const msg = `${company.owner}\n${w.name} - நாட்கள்: ${p}, கூலி: ₹${p*w.wage}, அட்வான்ஸ்: ₹${w.advance}, மீதி: ₹${p*w.wage - w.advance}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      status.textContent = 'PNG டவுன்லோட் ஆனது; WhatsApp-ல் படத்தை இணைத்து அனுப்பவும்.';
+    }
+
+    loadCompanyInputs();
+    render();
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js');
