@@ -8,15 +8,9 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/BVSPAINTINGGRUP/BVS%20PAINTING%20LOGO.jpg",
+      "src": "/BVSPAINTINGGRUP/icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "/BVSPAINTINGGRUP/BVS%20PAINTING%20LOGO.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
