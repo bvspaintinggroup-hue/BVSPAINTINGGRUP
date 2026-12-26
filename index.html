@@ -23,6 +23,11 @@
     <div class="row"><span>Rajesh</span><strong>₹800</strong></div>
     <div class="row"><span>Suresh</span><strong>₹650</strong></div>
   </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
 </body>
 </html>
 
