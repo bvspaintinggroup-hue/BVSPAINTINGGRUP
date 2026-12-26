@@ -1,6 +1,6 @@
 {
-  "name": "BVS Painting Group",
-  "short_name": "BVS Group",
+  "name": "BVS Painting",
+  "short_name": "BVS Painting",
   "start_url": "/BVSPAINTINGGRUP/",
   "scope": "/BVSPAINTINGGRUP/",
   "display": "standalone",
@@ -8,9 +8,9 @@
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "/BVSPAINTINGGRUP/icon-192.png",
+      "src": "./BVS PAINTING LOGO.jpg",
       "sizes": "192x192",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
