@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bvs-painting-v2';
+const CACHE_NAME = 'bvs-painting-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './BVS%20PAINTING%20LOGO.jpg'
+  './icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -27,4 +27,5 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
 });
+
 
