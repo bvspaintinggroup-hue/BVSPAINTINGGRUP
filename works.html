@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BVS Painting Group - Our Works</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#111;color:#fff}
+header{background:linear-gradient(135deg,#f59e0b,#dc2626);padding:35px 20px;text-align:center}
+header h1{font-size:32px}
+header p{margin-top:8px;font-size:17px}
+h2{text-align:center;padding:25px 10px 5px;font-size:28px}
+.sub{text-align:center;color:#ccc;padding:5px 15px 20px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:15px;max-width:1100px;margin:auto}
+.gallery img{width:100%;height:220px;object-fit:cover;border-radius:14px;background:#222}
+footer{text-align:center;padding:30px 15px;color:#ccc}
+#msg{text-align:center;padding:20px;color:#fbbf24}
+</style>
+</head>
+<body>
+<header>
+<h1>BVS PAINTING GROUP</h1>
+<p>House Painting | Wall Painting | Texture | Waterproofing</p>
+</header>
+<h2>Our Works</h2>
+<p class="sub">எங்கள் வேலைகள்</p>
+<div id="msg">Photos loading...</div>
+<div class="gallery" id="gallery"></div>
+<footer>BVS Painting Group, Sivakasi</footer>
+<script>
+fetch("https://api.github.com/repos/bvspaintinggroup-hue/BVSPAINTINGGRUP/contents/")
+.then(r=>r.json())
+.then(files=>{
+const g=document.getElementById("gallery");
+const photos=files.filter(f=>/\.(jpg|jpeg|png)$/i.test(f.name)&&!/logo|icon/i.test(f.name));
+document.getElementById("msg").style.display="none";
+photos.forEach(f=>{
+const img=document.createElement("img");
+img.src=f.download_url;
+img.alt="BVS Painting Work";
+img.loading="lazy";
+g.appendChild(img);
+});
+})
+.catch(()=>{document.getElementById("msg").textContent="Refresh pannunga";});
+</script>
+</body>
+</html>
